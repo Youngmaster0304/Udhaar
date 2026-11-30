@@ -1,0 +1,11 @@
+utterance,intent,customer,amount,confidence,alt1,alt2
+Sharma ji char so pachas udhar,add_credit,Sharma,450,0.95,,
+Sarma ji char so pachas udhar,add_credit,Sharma,450,0.88,,
+Ramesh ko dedh sau udhar,add_credit,Ramesh,150,0.92,,
+Sunita ko saade teen sau udhar,add_credit,Sunita,350,0.9,,
+Imran ko 250 paid,record_payment,Imran,250,0.93,,
+Lakshmi ne 300 diya,record_payment,Lakshmi,300,0.9,,
+Sharma ka balance kitna hai,balance_query,Sharma,,0.95,,
+aaj ka hisab batao,daily_summary,,,0.95,,
+Sharma ko reminder bhej do,send_reminder,Sharma,,0.9,,
+Sharma ji char so udhar,add_credit,Sharma,400,0.85,Sharma ji char so pachas udhar,

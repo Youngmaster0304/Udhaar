@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.db
+backend/udhaar.db
+backend/tests/test_udhaar.db
+
+# Node
+node_modules/
+frontend/dist/
+.vite/
+
+# Env and local data
+.env
+.env.local
+evals/sessions.csv
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: #f7f3e8;
+  color: #14231d;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+input,
+select {
+  min-height: 44px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #f2a516;
+  outline-offset: 2px;
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(15, 92, 67, 0.35); }
+  70% { box-shadow: 0 0 0 24px rgba(15, 92, 67, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(15, 92, 67, 0); }
+}
+
+.mic-live {
+  animation: pulse-ring 1.6s infinite;
+}
