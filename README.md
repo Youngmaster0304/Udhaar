@@ -1,4 +1,4 @@
-# Bolti Bahi / Udhaar
+# Udhaar
 
 Voice-first udhaar (credit) ledger for a busy tea stall. The shopkeeper speaks one sentence; the app records it, reads it back in the same language, saves after a 3-second confirmation, and can undo it.
 
