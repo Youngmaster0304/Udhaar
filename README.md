@@ -44,12 +44,15 @@ Frontend production check: `cd frontend; npm run build` — verified.
 
 ## Deploy on the web
 
-The repo builds as one Docker service: FastAPI serves the API and the built PWA from the same origin. A Render Blueprint is included.
+**Live on Fly.io:** https://udhaar-abhinav-jha.fly.dev
 
-1. Push the repo to GitHub.
-2. In Render: **New → Blueprint**, select the repo, and apply `render.yaml`.
-3. Open the generated `https://<service>.onrender.com` URL. The health check is `/health`.
-4. Add secrets in Render Environment, never in git.
+The repo builds as one Docker service: FastAPI serves the API and the built PWA from the same origin. Fly runs it in the `abhinav-jha-335` organization on a 1 GB volume-backed Machine in Singapore. A Render Blueprint is included as an alternative.
+
+```powershell
+fly deploy --app udhaar-abhinav-jha
+fly status --app udhaar-abhinav-jha
+fly logs --app udhaar-abhinav-jha
+```
 
 Full steps, environment variables, split-deployment notes, and limits: [`DEPLOY.md`](DEPLOY.md).
 
@@ -136,7 +139,8 @@ backend/scripts/    evaluate.py, log_session.py
 frontend/src/       Home, Customers, Reminders, Settings, hidden /test, STT/TTS adapters
 docs/               deliverables, architecture, privacy, demo script
 Dockerfile          single-service build (PWA + API)
-render.yaml         Render Blueprint (web service + Postgres)
+fly.toml            live Fly.io config (sin, volume, health check)
+render.yaml         Render Blueprint alternative (web service + Postgres)
 DEPLOY.md           deployment and environment guide
 evals/              CSV templates (no results claimed)
 ```
@@ -145,7 +149,7 @@ evals/              CSV templates (no results claimed)
 
 - No real shopkeeper interviews were conducted for this build. `docs/DELIVERABLES.md` provides the guide and a traceability rule; every claim still needs a quote.
 - No cloud Indic STT is configured. Web Speech availability and Hindi accuracy vary by Android device/browser and were not measured here.
-- No public URL exists yet. The Docker/Render deployment is configured but has not been run from a public link.
+- The public Fly URL is live, but there is no login or production auth; do not put real customer data on it yet. Real-device noise accuracy remains unmeasured.
 - WhatsApp numbers are fake demo placeholders. `mock` mode was tested end-to-end; real Cloud API delivery was not tested because no Meta credentials or approved template exist here. `wa.me` drafts are still manual.
 - India's DPDP Act applicability was not legally reviewed. Verify the official text; this repo gives no legal conclusion.
 - Evaluation numbers are not included. Run `evaluate.py` on your own CSV; do not present the example CSV as evidence.

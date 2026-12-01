@@ -2,7 +2,26 @@
 
 The repo builds as **one Docker service**: FastAPI serves the API and the built React PWA from the same origin. That removes CORS and gives you one URL to share.
 
-## Recommended: Render Blueprint
+## Live: Fly.io
+
+- App: `udhaar-abhinav-jha`
+- Organization: `abhinav-jha-335`
+- Region: Singapore (`sin`)
+- URL: https://udhaar-abhinav-jha.fly.dev
+- Data: SQLite on the encrypted Fly volume `udhaar_data`, mounted at `/data`.
+
+The app currently uses `WHATSAPP_MODE=mock`, `WHATSAPP_AUTO_SEND=false`, and Fly auto-stop (`min_machines_running=0`) to conserve credit. Manual reminder sends work. For always-on automatic reminders, set `min_machines_running=1`, turn off `auto_stop_machines`, and set `WHATSAPP_AUTO_SEND=true`.
+
+```powershell
+fly deploy --app udhaar-abhinav-jha
+fly status --app udhaar-abhinav-jha
+fly logs --app udhaar-abhinav-jha
+fly secrets list --app udhaar-abhinav-jha
+```
+
+Secrets live in Fly, not `fly.toml`. `SARVAM_API_KEY` is already staged and deployed. For live WhatsApp, add `WHATSAPP_ACCESS_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID`, then set `WHATSAPP_MODE=cloud`.
+
+## Alternative: Render Blueprint
 
 1. Push this repo to GitHub.
 2. In Render, choose **New → Blueprint** and select the repo. Render reads `render.yaml`.

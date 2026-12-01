@@ -193,16 +193,16 @@ No results table is included because no user data was supplied.
 
 ## 5. Deployment (free tier) and demo
 
-Not deployed in this build. The repo now includes a single-service Docker deploy (`Dockerfile`, `render.yaml`, `DEPLOY.md`): FastAPI serves the built PWA and API on one origin, and Render provides Postgres.
+Live on Fly.io: **https://udhaar-abhinav-jha.fly.dev** (organization `abhinav-jha-335`, region `sin`). The repo builds as one Docker service (`Dockerfile`, `fly.toml`, `DEPLOY.md`): FastAPI serves the built PWA and API on one origin. Data is SQLite on the encrypted Fly volume `udhaar_data` at `/data`.
 
 1. Push this repo to GitHub.
-2. In Render: **New → Blueprint**, select the repo, apply `render.yaml`. It creates a free Docker web service and a free Postgres database.
-3. Add secrets in Render Environment only: `SARVAM_API_KEY`, then Meta WhatsApp variables after template approval.
+2. `fly deploy --app udhaar-abhinav-jha`.
+3. Secrets live in Fly: `SARVAM_API_KEY` is deployed; add Meta WhatsApp variables only after template approval.
 4. Open the service URL on an Android phone in Chrome; test the mic and `/test`.
 5. No demo login exists. Say “open the link; demo shop and five seeded customers are already there.”
 6. Exercise: one voice entry, one clarification, undo, summary, manual reminder, and the `Yaad` automatic-reminder screen (mock mode).
 
-Split deployment (Vercel frontend + Render backend) is documented in `DEPLOY.md`. Free Render services sleep, so the in-process WhatsApp scheduler only runs while awake; use an always-on plan or external cron for reliable automatic reminders.
+The Machine auto-stops when idle, so the in-process WhatsApp scheduler is disabled (`WHATSAPP_AUTO_SEND=false`). Manual Send now works. For always-on automatic reminders set `min_machines_running=1`, disable auto-stop, and set `WHATSAPP_AUTO_SEND=true`. A Render Blueprint and split Vercel deployment notes are also in `DEPLOY.md`.
 
 ### 90-second video script
 
@@ -239,7 +239,7 @@ Every bracket must be filled from your notes/tests. If it is empty, remove the c
 - Real interviews, quotes, frequencies, or shopkeeper willingness.
 - Hindi/English accuracy of Web Speech on a real Android phone in noise.
 - Cloud STT quality or cost (not configured).
-- Public deployment and judge access (config included; no URL created yet).
+- Production authentication and access control (the live Fly URL is public and has no login).
 - Real WhatsApp Cloud API delivery (no Meta credentials or approved template; mock mode only).
 - Legal applicability of India's DPDP Act (not reviewed by a lawyer).
 - Evaluation results (no user CSV supplied).
