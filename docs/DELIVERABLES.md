@@ -202,7 +202,7 @@ Live on Fly.io: **https://udhaar-abhinav-jha.fly.dev** (organization `abhinav-jh
 5. No demo login exists. Say “open the link; demo shop and five seeded customers are already there.”
 6. Exercise: one voice entry, one clarification, undo, summary, manual reminder, and the `Yaad` automatic-reminder screen (mock mode).
 
-The Machine auto-stops when idle, so the in-process WhatsApp scheduler is disabled (`WHATSAPP_AUTO_SEND=false`). Manual Send now works. For always-on automatic reminders set `min_machines_running=1`, disable auto-stop, and set `WHATSAPP_AUTO_SEND=true`. A Render Blueprint and split Vercel deployment notes are also in `DEPLOY.md`.
+The Machine runs always-on (`min_machines_running=1`, auto-stop off), and the in-process scheduler runs with `WHATSAPP_AUTO_SEND=true` at 10:00 IST. In mock mode sends are recorded but not delivered; switch to `WHATSAPP_MODE=cloud` with Meta credentials for real delivery. Always-on 1 GB shared Machine costs roughly $5/month against Fly credit. A Render Blueprint and split Vercel deployment notes are also in `DEPLOY.md`.
 
 ### 90-second video script
 

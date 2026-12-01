@@ -10,7 +10,7 @@ The repo builds as **one Docker service**: FastAPI serves the API and the built 
 - URL: https://udhaar-abhinav-jha.fly.dev
 - Data: SQLite on the encrypted Fly volume `udhaar_data`, mounted at `/data`.
 
-The app currently uses `WHATSAPP_MODE=mock`, `WHATSAPP_AUTO_SEND=false`, and Fly auto-stop (`min_machines_running=0`) to conserve credit. Manual reminder sends work. For always-on automatic reminders, set `min_machines_running=1`, turn off `auto_stop_machines`, and set `WHATSAPP_AUTO_SEND=true`.
+The app uses `WHATSAPP_MODE=mock` and runs always-on (`min_machines_running=1`, `auto_stop_machines='off'`) so the in-process scheduler can send automatic reminders at 10:00 IST. `WHATSAPP_AUTO_SEND=true`. In mock mode these sends are recorded but not delivered to WhatsApp; set `WHATSAPP_MODE=cloud` plus Meta credentials to deliver for real. Always-on 1 GB shared Machine costs roughly $5/month against Fly credit.
 
 ```powershell
 fly deploy --app udhaar-abhinav-jha
