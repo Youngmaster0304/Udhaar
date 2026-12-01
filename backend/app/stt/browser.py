@@ -10,7 +10,11 @@ class BrowserSTT(STTAdapter):
     name = "browser"
 
     async def transcribe(
-        self, audio: bytes, language: str = "auto", hint: str | None = None
+        self,
+        audio: bytes,
+        language: str = "auto",
+        hint: str | None = None,
+        keyterms: list[str] | None = None,
     ) -> STTResult:
         raise STTError(
             "Browser speech runs on the client and sends a transcript to /parse. "

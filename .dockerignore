@@ -1,0 +1,17 @@
+.git
+.gitignore
+.vscode
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.venv
+backend/.env
+**/.env
+**/*.db
+frontend/node_modules
+frontend/dist
+node_modules
+dist
+docs
+evals
+README.md

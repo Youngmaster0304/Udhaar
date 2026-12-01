@@ -1,4 +1,6 @@
-const BASE = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
+const configured = (import.meta.env.VITE_API_URL || "").trim();
+const localHost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+const BASE = (configured || (localHost ? "http://localhost:8000" : "")).replace(/\/$/, "");
 
 async function request(path, options = {}) {
   const response = await fetch(`${BASE}${path}`, {
@@ -27,5 +29,11 @@ export const api = {
   undo: (id) => request(`/entries/${id}/undo`, { method: "POST" }),
   summary: () => request("/summary/today"),
   reminder: (body) => request("/reminders/draft", { method: "POST", body: JSON.stringify(body) }),
+  autoReminders: () => request("/reminders/auto"),
+  runAutoReminders: (confirm = true) => request(`/reminders/auto/run?confirm=${confirm}`, { method: "POST" }),
+  reminderLogs: () => request("/reminders/logs"),
+  ageDemoBalance: () => request("/reminders/demo/age?confirm=true&days=35", { method: "POST" }),
+  setConsent: (id, whatsappOptIn) =>
+    request(`/customers/${id}/consent`, { method: "POST", body: JSON.stringify({ whatsapp_opt_in: whatsappOptIn }) }),
   deleteAll: () => request("/shop/data?confirm=true", { method: "DELETE" }),
 };

@@ -58,6 +58,18 @@ export default function Customers() {
     }
   };
 
+  const toggleConsent = async () => {
+    if (!selected) return;
+    setError("");
+    try {
+      const updated = await api.setConsent(selected.id, !selected.whatsapp_opt_in);
+      setSelected(updated);
+      await reload();
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
   const addCustomer = async (event) => {
     event.preventDefault();
     const formElement = event.currentTarget;
@@ -70,6 +82,7 @@ export default function Customers() {
         name: String(form.get("name") || "").trim(),
         phone: String(form.get("phone") || "").trim() || null,
         language: form.get("language"),
+        whatsapp_opt_in: form.get("whatsapp_opt_in") === "on",
       });
       formElement.reset();
       setNotice("Customer added / customer jud gaya.");
@@ -127,6 +140,15 @@ export default function Customers() {
             </div>
             <p className="text-2xl font-black text-leaf">{rupees(selected.balance)}</p>
           </div>
+          <button
+            type="button"
+            onClick={toggleConsent}
+            className={`mt-3 min-h-[40px] rounded-full px-3 text-xs font-bold ${
+              selected.whatsapp_opt_in ? "bg-mint text-leaf" : "bg-ink/10 text-ink/60"
+            }`}
+          >
+            {selected.whatsapp_opt_in ? "Automatic WhatsApp reminders ON" : "Enable WhatsApp reminders"}
+          </button>
 
           <h3 className="mt-4 text-sm font-black">History</h3>
           {history.length === 0 ? (
@@ -184,7 +206,7 @@ export default function Customers() {
               type="button"
               onClick={makeReminder}
               disabled={busy || selected.balance <= 0}
-              className="min-h-[52px] rounded-2xl bg-ambe bg-amber font-black text-ink disabled:opacity-50"
+              className="min-h-[52px] rounded-2xl bg-amber font-black text-ink disabled:opacity-50"
             >
               Draft reminder
             </button>
@@ -218,6 +240,10 @@ export default function Customers() {
           <option value="hi">Hindi</option>
           <option value="en">English</option>
         </select>
+        <label className="mt-3 flex items-start gap-2 text-sm font-semibold text-ink/70">
+          <input type="checkbox" name="whatsapp_opt_in" className="mt-1 h-4 w-4 accent-leaf" />
+          <span>Customer agreed to automatic WhatsApp payment reminders.</span>
+        </label>
         <button type="submit" disabled={busy} className="mt-3 min-h-[52px] w-full rounded-2xl bg-leaf font-black text-white disabled:opacity-60">
           Add customer
         </button>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { loadSettings, saveSettings } from "../settings.js";
 
@@ -7,8 +7,25 @@ export default function Settings() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState(null);
+
+  useEffect(() => {
+    const handler = (event) => {
+      event.preventDefault();
+      setInstallPrompt(event);
+    };
+    window.addEventListener("beforeinstallprompt", handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
 
   const update = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  const install = async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  };
 
   const save = () => {
     saveSettings(form);
@@ -74,6 +91,16 @@ export default function Settings() {
         <button type="button" onClick={save} className="mt-4 min-h-[52px] w-full rounded-2xl bg-leaf font-black text-white">
           Save settings
         </button>
+
+        {installPrompt && (
+          <button
+            type="button"
+            onClick={install}
+            className="mt-2 min-h-[48px] w-full rounded-2xl border border-leaf/30 font-bold text-leaf"
+          >
+            Install Udhaar on this phone
+          </button>
+        )}
       </section>
 
       <section className="mt-4 rounded-3xl border border-danger/20 bg-white p-4">
@@ -92,7 +119,7 @@ export default function Settings() {
       </section>
 
       <p className="mt-4 text-center text-xs text-ink/45">
-        Prototype · no login · demo data only
+        Udhaar v1.0 · no login · demo data only
       </p>
     </div>
   );

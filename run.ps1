@@ -4,7 +4,7 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $backendDir = Join-Path $root "backend"
 $frontendDir = Join-Path $root "frontend"
 
-Write-Host "== Bolti Bahi: preparing backend ==" -ForegroundColor Green
+Write-Host "== Udhaar: preparing backend ==" -ForegroundColor Green
 if (-not (Test-Path (Join-Path $backendDir ".venv"))) {
   python -m venv (Join-Path $backendDir ".venv")
 }

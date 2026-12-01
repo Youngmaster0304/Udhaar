@@ -110,6 +110,7 @@ class CustomerCreate(BaseModel):
     name_hi: Optional[str] = Field(default=None, max_length=120)
     phone: Optional[str] = Field(default=None, max_length=20)
     language: Literal["hi", "en"] = "hi"
+    whatsapp_opt_in: bool = False
 
     @field_validator("name")
     @classmethod
@@ -124,6 +125,7 @@ class CustomerOut(BaseModel):
     phone: Optional[str] = None
     language: str
     balance: int
+    whatsapp_opt_in: bool = False
 
 
 class BalanceOut(BaseModel):
@@ -158,3 +160,7 @@ class ReminderOut(BaseModel):
     message: str
     wa_link: str
     auto_send: bool = False
+
+
+class ConsentUpdate(BaseModel):
+    whatsapp_opt_in: bool

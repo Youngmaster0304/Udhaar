@@ -9,7 +9,11 @@ class MockSTT(STTAdapter):
         self.default_text = default_text
 
     async def transcribe(
-        self, audio: bytes, language: str = "auto", hint: str | None = None
+        self,
+        audio: bytes,
+        language: str = "auto",
+        hint: str | None = None,
+        keyterms: list[str] | None = None,
     ) -> STTResult:
         text = hint or self.default_text
         return STTResult(

@@ -273,7 +273,8 @@ INTENT_PHRASES = {
                        "bhugtan", "vasool", "vasuli", "received", "de diya",
                        "de diye", "de di", "diya", "diye", "bhara", "jama kiya"],
     "add_credit": ["udhar", "udhaar", "credit", "khata", "likh", "likho",
-                   "likh do", "chadha", "chadha do", "udhar likh"],
+                   "likh do", "chadha", "chadha do", "udhar likh",
+                   "note", "write", "record", "entry", "add", "jot"],
 }
 
 
@@ -338,7 +339,10 @@ TITLES = {"ji", "bhai", "bhaiya", "ben", "kaka", "sir", "madam", "sahab", "saab"
 
 STOPWORDS = set(TITLES) | {
     "ko", "ne", "se", "ka", "ki", "ke", "mein", "me", "par", "aur", "and",
-    "the", "please", "plz", "rupees", "rupee", "rupaye", "rs", "wala", "wali",
+    "the", "please", "plz", "rupees", "rupee", "rupe", "rupay", "rupaye",
+    "rs", "inr", "amount", "wala", "wali",
+    "hello", "hi", "hey", "write", "note", "record", "entry", "add", "jot",
+    "of", "to", "for", "a", "an", "kindly", "make", "create", "down",
     "uska", "uski", "unka", "unki", "iska", "iski", "mera", "meri", "aaj",
     "kal", "abhi", "thoda", "bahut", "ek", "do", "hai", "hain", "tha", "thi",
     "nahi", "haan", "bolo", "boliye", "karo", "kar", "de", "dena", "diya",

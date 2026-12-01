@@ -1,12 +1,16 @@
 {
-  "name": "Bolti Bahi - voice udhaar ledger",
-  "short_name": "Bolti Bahi",
+  "name": "Udhaar - voice credit ledger",
+  "short_name": "Udhaar",
+  "description": "Speak an udhaar entry in Hindi or English. Confirm, save, undo.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f7f3e8",
   "theme_color": "#0f5c43",
   "lang": "hi",
   "icons": [
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
   ]
 }

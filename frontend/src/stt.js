@@ -1,46 +1,80 @@
-// STT adapter: browser Web Speech today; the same interface can wrap a cloud
-// Indic STT or a mock. The server also exposes an STT adapter for audio uploads.
+// Browser STT with one-tap listening and automatic stop after silence.
 export function speechSupported() {
   return typeof window !== "undefined" && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
 }
 
-export function createRecognizer({ language = "hi-IN", onInterim, onFinal, onError, onEnd }) {
+export function createRecognizer({
+  language = "hi-IN",
+  onInterim,
+  onFinal,
+  onError,
+  onEnd,
+  silenceMs = 1500,
+}) {
   const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Ctor) return null;
   const recognition = new Ctor();
   recognition.lang = language;
   recognition.interimResults = true;
-  recognition.continuous = false;
+  recognition.continuous = true;
   recognition.maxAlternatives = 3;
 
+  let finalText = "";
+  let alternatives = [];
+  let sent = false;
+  let silenceTimer = null;
+
+  const scheduleSilence = () => {
+    if (silenceTimer) clearTimeout(silenceTimer);
+    silenceTimer = setTimeout(() => {
+      try {
+        recognition.stop();
+      } catch {
+        /* already stopped */
+      }
+    }, silenceMs);
+  };
+
+  const flush = () => {
+    if (sent) return;
+    sent = true;
+    if (silenceTimer) clearTimeout(silenceTimer);
+    const text = finalText.trim();
+    if (text && onFinal) onFinal(text, alternatives);
+  };
+
   recognition.onresult = (event) => {
-    let finalText = "";
-    const alternatives = [];
+    let interim = "";
     for (let i = event.resultIndex; i < event.results.length; i += 1) {
       const result = event.results[i];
+      const text = result[0]?.transcript || "";
       if (result.isFinal) {
-        finalText += result[0].transcript;
+        finalText = `${finalText} ${text}`.trim();
         for (let j = 0; j < result.length; j += 1) {
           alternatives.push({
             transcript: result[j].transcript,
             confidence: result[j].confidence || 0.8,
           });
         }
-      } else if (onInterim) {
-        onInterim(result[0].transcript);
+      } else {
+        interim += text;
       }
     }
-    if (finalText.trim() && onFinal) {
-      onFinal(finalText.trim(), alternatives);
-    }
+    if (onInterim) onInterim(`${finalText} ${interim}`.trim());
+    scheduleSilence();
   };
-  recognition.onerror = (event) => onError && onError(event.error || "recognition-error");
-  recognition.onend = () => onEnd && onEnd();
+  recognition.onerror = (event) => {
+    if (silenceTimer) clearTimeout(silenceTimer);
+    onError && onError(event.error || "recognition-error");
+  };
+  recognition.onend = () => {
+    flush();
+    onEnd && onEnd();
+  };
   return recognition;
 }
 
 export function mockRecognizer(transcript, confidence = 0.9) {
-  // Used by /test and automated demos; same output shape as a real adapter.
   return {
     start() {
       setTimeout(() => {}, 0);

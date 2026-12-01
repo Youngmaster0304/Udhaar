@@ -232,7 +232,7 @@ export default function Home() {
         }
         return p;
       });
-    }, 12000);
+    }, 25000);
   };
 
   const stopListening = () => {
@@ -337,8 +337,11 @@ export default function Home() {
     <div className="px-4 pt-5">
       <header className="mb-4 flex items-start justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-leaf/70">Bolti Bahi</p>
-          <h1 className="text-2xl font-black leading-tight">{shop?.name_hi || shop?.name || "Chai Corner"}</h1>
+          <div className="flex items-center gap-2">
+            <img src="/icon.svg" alt="" className="h-8 w-8 rounded-lg" />
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-leaf/70">Udhaar</p>
+          </div>
+          <h1 className="mt-1 text-2xl font-black leading-tight">{shop?.name_hi || shop?.name || "Chai Corner"}</h1>
           <p className="text-xs text-ink/60">{shop?.name || "Local shop"} · aaj / today</p>
         </div>
         <a href="/test" className="rounded-full border border-ink/15 px-3 py-1 text-[11px] font-semibold text-ink/50">
@@ -380,9 +383,34 @@ export default function Home() {
           {micIcon}
         </button>
         <p className="mt-4 text-base font-black">{statusText}</p>
+        {listening && (
+          <div className="mt-2 flex h-6 items-end gap-1" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <span
+                key={i}
+                className="w-1.5 animate-pulse rounded-full bg-leaf"
+                style={{ height: `${10 + ((i * 7) % 18)}px`, animationDelay: `${i * 120}ms` }}
+              />
+            ))}
+          </div>
+        )}
         <p className="min-h-[24px] px-2 text-center text-sm text-ink/70">
-          {interim || transcript || "Tap the mic and speak one sentence."}
+          {interim || transcript || "Tap once, speak naturally, then pause. It stops by itself."}
         </p>
+        {!listening && !result && !working && (
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            {["Sharma ji 450 udhar", "Ramesh se 200 jama", "Aaj ka hisaab"].map((phrase) => (
+              <button
+                key={phrase}
+                type="button"
+                onClick={() => handleSpeech(phrase, [{ transcript: phrase, confidence: 1 }])}
+                className="rounded-full border border-leaf/20 bg-white/80 px-3 py-1.5 text-xs font-bold text-leaf"
+              >
+                {phrase}
+              </button>
+            ))}
+          </div>
+        )}
         {error && <p className="mt-2 rounded-xl bg-danger/10 px-3 py-2 text-center text-sm font-semibold text-danger">{error}</p>}
       </section>
 
@@ -406,13 +434,13 @@ export default function Home() {
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink/10">
                 <div className="h-full bg-amber transition-all duration-1000" style={{ width: `${(countdown / 3) * 100}%` }} />
               </div>
-              <p className="mt-1 text-xs text-ink/55">Auto-save in {countdown}s unless you cancel.</p>
+              <p className="mt-1 text-xs font-semibold text-leaf">Saving automatically in {countdown}s. No tap needed.</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <button type="button" onClick={savePending} disabled={busy} className="min-h-[52px] rounded-2xl bg-leaf px-3 text-base font-black text-white disabled:opacity-60">
-                  Theek hai
+                  Save now
                 </button>
                 <button type="button" onClick={cancelPending} className="min-h-[52px] rounded-2xl border-2 border-danger/30 px-3 text-base font-black text-danger">
-                  Nahi / Undo
+                  Cancel / Nahi
                 </button>
               </div>
             </>

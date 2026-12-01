@@ -10,7 +10,11 @@ class CloudSTT(STTAdapter):
     name = "cloud"
 
     async def transcribe(
-        self, audio: bytes, language: str = "auto", hint: str | None = None
+        self,
+        audio: bytes,
+        language: str = "auto",
+        hint: str | None = None,
+        keyterms: list[str] | None = None,
     ) -> STTResult:
         raise STTError(
             "Cloud STT is not configured. Add your provider SDK and API key in .env, "

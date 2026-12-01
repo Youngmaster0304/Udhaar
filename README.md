@@ -1,8 +1,8 @@
 # Udhaar
 
-Voice-first udhaar (credit) ledger for a busy tea stall. The shopkeeper speaks one sentence; the app records it, reads it back in the same language, saves after a 3-second confirmation, and can undo it.
+Voice-first credit ledger for a busy tea stall. The shopkeeper speaks one sentence; the app records it, reads it back in the same language, saves after a 3-second confirmation, and can undo it.
 
-**Prototype scope:** React + Vite + Tailwind PWA, FastAPI + SQLite + SQLAlchemy, pure-Python parser, 83 passing backend tests. No login. Demo data only.
+**Scope:** React + Vite + Tailwind PWA, FastAPI + SQLite/Postgres + SQLAlchemy, pure-Python parser, automatic WhatsApp reminders, 86 passing backend tests. Single-service Docker deploy. No login. Demo data only.
 
 ## Run in one command (Windows)
 
@@ -38,13 +38,61 @@ cd backend
 python -m pytest -q
 ```
 
-Last verified: **83 passed** (parser: 40 utterances + number/name/language/safety tests; every REST endpoint; reminder wording).
+Last verified: **86 passed** (parser: 40 utterances + number/name/language/safety tests; every REST endpoint; reminder wording; monthly WhatsApp deduplication and consent).
 
 Frontend production check: `cd frontend; npm run build` — verified.
+
+## Deploy on the web
+
+The repo builds as one Docker service: FastAPI serves the API and the built PWA from the same origin. A Render Blueprint is included.
+
+1. Push the repo to GitHub.
+2. In Render: **New → Blueprint**, select the repo, and apply `render.yaml`.
+3. Open the generated `https://<service>.onrender.com` URL. The health check is `/health`.
+4. Add secrets in Render Environment, never in git.
+
+Full steps, environment variables, split-deployment notes, and limits: [`DEPLOY.md`](DEPLOY.md).
+
+Local production check:
+
+```powershell
+docker build -t udhaar .
+docker run --rm -p 8000:8000 -e SEED_DEMO=true udhaar
+# open http://localhost:8000
+```
 
 ## Demo data
 
 Seed creates one shop (`Chai Corner`) and five clearly fake customers: Sharma, Ramesh, Sunita, Imran, Lakshmi. Phones `9000000001`–`9000000005` are placeholders. There are **no credentials and no demo login** — the prototype has no auth. Add entries by voice or `/test`.
+
+## Automatic WhatsApp reminders
+
+The `Yaad` tab sends one payment reminder per customer per month when **all** of these are true:
+
+- balance is above zero, and the oldest active credit is at least `WHATSAPP_REMINDER_DAYS` old (default 30);
+- the customer has a valid phone and `whatsapp_opt_in` is true (toggle in Customers);
+- no `sent` reminder exists for that customer in the current month.
+
+The in-process scheduler runs daily at `WHATSAPP_SEND_HOUR_IST` (default 10:00 IST) when `WHATSAPP_AUTO_SEND=true`. The same screen has a manual **Send now** button and shows the audit log.
+
+### Modes
+
+| Mode | Behaviour |
+|---|---|
+| `mock` (default) | Writes a `sent` row with a fake `mock-...` id. No message leaves the machine. |
+| `cloud` | Calls Meta WhatsApp Business Cloud API with an approved template. Needs credentials. |
+| `off` | Disables sending. |
+
+### Live Cloud API setup
+
+1. Create a Meta app with the WhatsApp product, add a business phone number, and get the **phone number id** and a permanent access token.
+2. Create and get approval for a **utility** template. The backend sends three body parameters in this order: customer name, `₹amount`, shop name. Example body:
+   `Namaste {{1}}, {{3}} par ₹{{2}} udhaar baaki hai. Kripya jaldi jama karein. Dhanyavaad.`
+3. Match `WHATSAPP_TEMPLATE_NAME`, `WHATSAPP_TEMPLATE_LANG_HI`, and `WHATSAPP_TEMPLATE_LANG_EN` to the approved template. The English template is used for customers whose language is `en`.
+4. Set `WHATSAPP_MODE=cloud`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, and keep `WHATSAPP_REQUIRE_CONSENT=true`.
+5. Restart the API, open `Yaad`, and use **Send now** for a controlled test before enabling `WHATSAPP_AUTO_SEND=true`.
+
+Real delivery depends on Meta template approval, the customer's WhatsApp availability, and WhatsApp policy. The repo cannot verify delivery without real credentials; `mock` mode only proves the scheduling, consent, and deduplication logic.
 
 ## What works
 
@@ -54,7 +102,8 @@ Seed creates one shop (`Chai Corner`) and five clearly fake customers: Sharma, R
 - Confidence below 0.70 or missing customer/amount: never saved; asks to repeat.
 - Intent buttons when the sentence is unclear. 3-second auto-save with Undo/Nahi.
 - Fallback keypad + customer picker after two failures.
-- Today cards, customer history, balances, daily summary, reminders with 3 tones + `wa.me` prefilled link (never auto-sent).
+- Today cards, customer history, balances, daily summary, manual reminder drafts with 3 tones + `wa.me` link.
+- Automatic monthly WhatsApp reminders for balances older than 30 days; one row per customer per month, opt-in required, `mock` by default.
 - Privacy: no audio stored; transcript-only logs; delete-all endpoint and Settings button.
 - STT adapter interface (`backend/app/stt/`) with mock, browser, cloud stubs.
 
@@ -71,17 +120,24 @@ Seed creates one shop (`Chai Corner`) and five clearly fake customers: Sharma, R
 | POST | `/customers` | add customer |
 | GET | `/summary/today` | today's totals + cards |
 | POST | `/reminders/draft` | polite message + wa.me link |
+| GET | `/reminders/auto` | eligibility, mode, due list, monthly status |
+| POST | `/reminders/auto/run?confirm=true` | send eligible reminders now |
+| GET | `/reminders/logs` | reminder audit log |
+| POST | `/customers/{id}/consent` | enable/disable WhatsApp opt-in |
 | POST | `/stt/transcribe` | optional audio adapter endpoint |
 | DELETE | `/shop/data?confirm=true` | delete customers, entries, logs |
 
 ## Structure
 
 ```text
-backend/app/        config, db, models, schemas, parser, ledger, reminders, main, stt/
-backend/tests/      83 tests
+backend/app/        config, db, models, schemas, parser, ledger, reminders, whatsapp, main, stt/
+backend/tests/      86 tests
 backend/scripts/    evaluate.py, log_session.py
-frontend/src/       Home, Customers, Settings, hidden /test, STT/TTS adapters
+frontend/src/       Home, Customers, Reminders, Settings, hidden /test, STT/TTS adapters
 docs/               deliverables, architecture, privacy, demo script
+Dockerfile          single-service build (PWA + API)
+render.yaml         Render Blueprint (web service + Postgres)
+DEPLOY.md           deployment and environment guide
 evals/              CSV templates (no results claimed)
 ```
 
@@ -89,8 +145,8 @@ evals/              CSV templates (no results claimed)
 
 - No real shopkeeper interviews were conducted for this build. `docs/DELIVERABLES.md` provides the guide and a traceability rule; every claim still needs a quote.
 - No cloud Indic STT is configured. Web Speech availability and Hindi accuracy vary by Android device/browser and were not measured here.
-- No deployed URL exists yet. Deployment steps are in the docs; the app has not been run from a public link.
-- WhatsApp numbers are fake demo placeholders; `wa.me` opens a draft but sending was not tested against real customers.
+- No public URL exists yet. The Docker/Render deployment is configured but has not been run from a public link.
+- WhatsApp numbers are fake demo placeholders. `mock` mode was tested end-to-end; real Cloud API delivery was not tested because no Meta credentials or approved template exist here. `wa.me` drafts are still manual.
 - India's DPDP Act applicability was not legally reviewed. Verify the official text; this repo gives no legal conclusion.
 - Evaluation numbers are not included. Run `evaluate.py` on your own CSV; do not present the example CSV as evidence.
 - **The demo video has not been recorded or uploaded.** A 90-second script and upload checklist are in `docs/DELIVERABLES.md`.

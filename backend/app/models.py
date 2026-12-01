@@ -1,7 +1,17 @@
 """SQLAlchemy tables: shops, customers, entries, utterance_logs."""
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import (
+    Boolean,
+    Column,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import relationship
 
 from .db import Base
@@ -32,8 +42,9 @@ class Customer(Base):
     shop_id = Column(Integer, ForeignKey("shops.id"), nullable=False, index=True)
     name = Column(String(120), nullable=False)
     name_hi = Column(String(120), nullable=True)
-    phone = Column(String(20), nullable=True)  # optional, used only for wa.me links
+    phone = Column(String(20), nullable=True)  # optional, used for WhatsApp
     language = Column(String(8), nullable=False, default="hi")
+    whatsapp_opt_in = Column(Boolean, nullable=False, default=False, server_default="0")
     created_at = Column(DateTime, default=utcnow, nullable=False)
 
     shop = relationship("Shop", back_populates="customers")
@@ -59,6 +70,28 @@ class Entry(Base):
 
     shop = relationship("Shop", back_populates="entries")
     customer = relationship("Customer", back_populates="entries")
+
+
+class ReminderLog(Base):
+    """One row per customer per month. Prevents duplicate automatic sends."""
+
+    __tablename__ = "reminder_logs"
+    __table_args__ = (
+        UniqueConstraint("customer_id", "period", name="uq_reminder_customer_period"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    shop_id = Column(Integer, ForeignKey("shops.id"), nullable=False, index=True)
+    customer_id = Column(Integer, ForeignKey("customers.id"), nullable=False, index=True)
+    period = Column(String(7), nullable=False)  # YYYY-MM
+    phone = Column(String(20), nullable=True)
+    balance = Column(Integer, nullable=False)
+    status = Column(String(16), nullable=False)  # sent | failed | skipped
+    provider = Column(String(16), nullable=False, default="mock")
+    provider_message_id = Column(String(120), nullable=True)
+    error = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=utcnow, nullable=False)
+    sent_at = Column(DateTime, nullable=True)
 
 
 class UtteranceLog(Base):

@@ -1,4 +1,4 @@
-# Bolti Bahi / Udhaar — deliverables
+# Udhaar — deliverables
 
 Everything below is a template or method. No interview statistics, legal conclusions, or evaluation results are invented.
 
@@ -87,8 +87,10 @@ flowchart LR
   UNDO --> DB
   PWA -->|summary/balance| R[GET /summary/today, /customers]
   R --> DB
-  PWA -->|reminder draft| REM[POST /reminders/draft]
+  PWA -->|manual reminder draft| REM[POST /reminders/draft]
   REM --> WA[wa.me link<br/>shopkeeper presses Send]
+  API -->|daily at 10 IST| AUTO[reminder scheduler<br/>mock | Cloud API]
+  AUTO --> DB
   API -. optional audio .-> STT[STT adapter<br/>mock | browser | cloud]
 ```
 
@@ -101,8 +103,9 @@ Safety gates: low confidence (<0.70), missing/ambiguous amount, missing/ambiguou
 ### SQL tables
 
 - `shops(id, name, name_hi, language, created_at)`
-- `customers(id, shop_id, name, name_hi, phone, language, created_at)`
+- `customers(id, shop_id, name, name_hi, phone, language, whatsapp_opt_in, created_at)`
 - `entries(id, shop_id, customer_id, kind credit|payment, amount, status active|undone, source voice|keypad, transcript, confidence, created_at, undone_at)`
+- `reminder_logs(id, shop_id, customer_id, period YYYY-MM, phone, balance, status sent|failed, provider mock|cloud, provider_message_id, error, created_at, sent_at)`; unique `(customer_id, period)`
 - `utterance_logs(id, shop_id, transcript, alternatives JSON, confidence, was_corrected, intent, customer_id, amount, saved, created_at)`
 
 ### REST request/response (abridged)
@@ -182,20 +185,24 @@ No results table is included because no user data was supplied.
 
 **India:** the Digital Personal Data Protection Act, 2023 may apply to customer names and balances. This note is not legal advice or a conclusion. Verify scope, consent, notice, retention and breach duties against the official Act text and ask a qualified adviser before production.
 
-**Reminders:** draft only, 3 tones, amount + shop name + customer name; no shaming, no extra facts, WhatsApp opened by the shopkeeper who presses Send.
+**Manual reminders:** draft only, 3 tones, amount + shop name + customer name; no shaming, no extra facts, WhatsApp opened by the shopkeeper who presses Send.
+
+**Automatic reminders:** opt-in only; a customer is due when balance > 0 and the oldest active credit is at least 30 days old; one reminder per customer per month, enforced by `reminder_logs` unique `(customer_id, period)`. Default mode is `mock`, which records a fake `sent` row and sends nothing. `cloud` mode uses Meta's WhatsApp Business Cloud API with an approved utility template (parameters in order: name, `₹amount`, shop). The scheduler runs daily at 10:00 IST only when `WHATSAPP_AUTO_SEND=true`; the `Yaad` tab also has a manual Send now. No delivery claim is made without Meta credentials and template approval.
 
 ---
 
 ## 5. Deployment (free tier) and demo
 
-Not deployed in this build. Suggested free path:
+Not deployed in this build. The repo now includes a single-service Docker deploy (`Dockerfile`, `render.yaml`, `DEPLOY.md`): FastAPI serves the built PWA and API on one origin, and Render provides Postgres.
 
 1. Push this repo to GitHub.
-2. Backend on Render (free web service): root `backend`, build `pip install -r requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, env `FRONTEND_ORIGINS=https://YOUR-FRONTEND`, `SEED_DEMO=true`. **SQLite is ephemeral on free hosts**; attach a persistent disk or use a free Postgres (e.g. Neon) via `DATABASE_URL`.
-3. Frontend on Vercel/Netlify: root `frontend`, build `npm run build`, output `dist`, env `VITE_API_URL=https://YOUR-BACKEND`.
-4. Open the frontend link on an Android phone in Chrome; test the mic and `/test`.
+2. In Render: **New → Blueprint**, select the repo, apply `render.yaml`. It creates a free Docker web service and a free Postgres database.
+3. Add secrets in Render Environment only: `SARVAM_API_KEY`, then Meta WhatsApp variables after template approval.
+4. Open the service URL on an Android phone in Chrome; test the mic and `/test`.
 5. No demo login exists. Say “open the link; demo shop and five seeded customers are already there.”
-6. Exercise: one voice entry, one clarification, undo, summary, reminder.
+6. Exercise: one voice entry, one clarification, undo, summary, manual reminder, and the `Yaad` automatic-reminder screen (mock mode).
+
+Split deployment (Vercel frontend + Render backend) is documented in `DEPLOY.md`. Free Render services sleep, so the in-process WhatsApp scheduler only runs while awake; use an always-on plan or external cron for reliable automatic reminders.
 
 ### 90-second video script
 
@@ -205,8 +212,8 @@ Not deployed in this build. Suggested free path:
 - **32–44s (noise):** Play shop noise. Say an ambiguous amount/name so the app shows two big buttons. Tap the right one.
 - **44–54s (undo):** Tap Undo on the new card; balance returns.
 - **54–70s (summary):** Say “aaj ka hisab batao” or open Customers; show today totals and a balance.
-- **70–85s (reminder):** Open Sharma, draft gentle reminder, show message + WhatsApp button. Say “It never sends by itself; I press Send.”
-- **85–90s:** “Audio is not stored; transcripts can be deleted in Settings. Tests: 83 passing.” End card with repo link.
+- **70–82s (manual reminder):** Open Sharma, draft gentle reminder, show message + WhatsApp button. Say “I press Send for this manual draft.”
+- **82–90s (automatic reminder):** Open `Yaad`, show “Balances older than 30 days”, consent toggle, and the mock log. Say “Mock mode records it; live mode needs Meta credentials and an approved template.” Then “Audio is not stored; transcripts can be deleted in Settings. Tests: 86 passing.” End card with repo link.
 
 **YouTube upload (manual, not done here):** record vertically on the Android phone / screen recorder, upload via YouTube Studio, set “Not made for kids”, paste the script as description, add chapters at the timestamps above, copy the unlisted/public link into the submission.
 
@@ -215,7 +222,7 @@ Not deployed in this build. Suggested free path:
 ```text
 Problem: [one sentence, with interview quote ID]
 User: [trade, place, language, from 5 interviews]
-Solution: voice entry -> read-back -> 3s confirm -> undo; reminders are drafts.
+Solution: voice entry -> read-back -> 3s confirm -> undo; manual reminder drafts plus opt-in monthly automatic reminders (mock by default).
 Noise/accents/mixed language: confidence gate, top-3 alternatives, explicit buttons,
   fuzzy matching tested on Sharma/Sarma/शर्मा; no claim yet about real noisy accuracy.
 Evidence: [paste interview quote IDs]; [paste evaluate.py rows/accuracy]; [paste session logs].
@@ -232,8 +239,8 @@ Every bracket must be filled from your notes/tests. If it is empty, remove the c
 - Real interviews, quotes, frequencies, or shopkeeper willingness.
 - Hindi/English accuracy of Web Speech on a real Android phone in noise.
 - Cloud STT quality or cost (not configured).
-- Public deployment and judge access (no URL created).
-- WhatsApp delivery with real numbers (fake seed numbers; no send).
+- Public deployment and judge access (config included; no URL created yet).
+- Real WhatsApp Cloud API delivery (no Meta credentials or approved template; mock mode only).
 - Legal applicability of India's DPDP Act (not reviewed by a lawyer).
 - Evaluation results (no user CSV supplied).
 - The demo video (script only; not recorded or uploaded).

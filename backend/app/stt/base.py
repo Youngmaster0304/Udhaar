@@ -8,7 +8,10 @@ from dataclasses import dataclass, field
 @dataclass
 class STTResult:
     transcript: str
-    confidence: float = 1.0
+    # None means the provider did not report transcript confidence. Callers
+    # must then require an explicit tap instead of auto-saving.
+    confidence: float | None = 1.0
+    confidence_reported: bool = True
     language: str = "hi"
     alternatives: list[dict] = field(default_factory=list)
 
@@ -16,6 +19,7 @@ class STTResult:
         return {
             "transcript": self.transcript,
             "confidence": self.confidence,
+            "confidence_reported": self.confidence_reported,
             "language": self.language,
             "alternatives": self.alternatives,
         }
@@ -32,7 +36,11 @@ class STTAdapter(ABC):
 
     @abstractmethod
     async def transcribe(
-        self, audio: bytes, language: str = "auto", hint: str | None = None
+        self,
+        audio: bytes,
+        language: str = "auto",
+        hint: str | None = None,
+        keyterms: list[str] | None = None,
     ) -> STTResult:
         """Turn audio bytes into a transcript plus ranked alternatives."""
         raise NotImplementedError
